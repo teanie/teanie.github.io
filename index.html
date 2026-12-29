@@ -186,6 +186,34 @@ body.jy-login{overflow:hidden}
 .exam-cd{flex:0 0 auto;align-self:center;margin-left:2px;font-size:13px;font-weight:900;color:#5fd0ff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.25);letter-spacing:.3px}
 .logo{cursor:pointer}
 
+
+/* ===== 我的学习：签到日历 + 学习时长柱状图 ===== */
+.study-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.sc-h{font-size:11px;text-align:center;color:#8aa595;font-weight:700;padding:2px 0}
+.sc-d{aspect-ratio:1/1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;background:#f3f7f4;color:#33473b;position:relative;line-height:1.1}
+.sc-d.mute{background:transparent}
+.sc-d.ok{background:#d6f5e3;color:#0d6b3a;border:1.5px solid #43b97f}
+.sc-d.miss{background:#ffe4e6;color:#c2263b;border:1.5px dashed #f19aa5}
+.sc-d.today{box-shadow:0 0 0 2px #12864d inset}
+.sc-d .mk{font-size:10px;margin-top:1px}
+.cal-bar{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.cal-bar .mon{font-weight:900;color:#22382c;font-size:15px}
+.cal-bar button{border:1.5px solid #cfe6d9;background:#fff;border-radius:9px;padding:5px 11px;font-weight:800;color:#12864d;cursor:pointer;font-size:12.5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#5b7264;font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:12px;padding:0 2px;border-bottom:2px solid #d9ebdf}
+.bars .bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bars .bar{width:100%;max-width:20px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#34c77b,#12864d);min-height:2px}
+.bars .bar.zero{background:#e3efe8}
+.bars .bv{font-size:9.5px;color:#5b7264;font-weight:700;margin-bottom:2px;white-space:nowrap}
+.bars-x{display:flex;gap:6px;margin-top:4px;padding:0 2px}
+.bars-x span{flex:1;text-align:center;font-size:9px;color:#8aa595;font-weight:600;white-space:nowrap}
+.study-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.study-sum .ss{background:#f3fbf6;border:1.5px solid #d9ebdf;border-radius:16px;padding:12px}
+.study-sum .ss .k{font-size:12px;color:#6d7c73;font-weight:700}
+.study-sum .ss .v{font-size:19px;font-weight:900;color:#0f7f48;margin-top:4px;font-variant-numeric:tabular-nums}
+.study-sum .ss .s{font-size:11px;color:#8aa595;margin-top:2px;font-weight:600}
+
 </style>
 </head>
 <body>
@@ -281,7 +309,7 @@ const FAM={hl:{qs:QS,subs:[
    boss:{em:'🌀',name:'操作失误幽影',desc:'在核对与操作细节里打转的守门魔物'}}]}};
 const TNAME={jichu:'基础护理',neike:'内科护理',waike:'外科护理',fuchan:'妇产科护理',erke:'儿科护理',guanli:'护理管理'};
 const FLOOR_NEED=[3,8,15,25,40];
-const NAVS=[['map','🗺️','闯关地图'],['focus','🏠','专注小屋'],['tower','🗼','科塔'],['boss','👹','Boss挑战'],['dex','📖','怪物图鉴'],['dig','🗺️','藏宝图'],['bounty','📜','悬赏榜'],['inn','⛺','驿站']];
+const NAVS=[['map','🗺️','闯关地图'],['study','📊','我的学习'],['focus','🏠','专注小屋'],['tower','🗼','科塔'],['boss','👹','Boss挑战'],['dex','📖','怪物图鉴'],['dig','🗺️','藏宝图'],['bounty','📜','悬赏榜'],['inn','⛺','驿站']];
 const DQ=[
  {id:'ans',icon:'✍️',t:'今日答题 15 题',d:'任意专业任意模式答满 15 题',max:15,exp:20,coin:30,get:function(s){return s.daily.ans}},
  {id:'ok',icon:'🎯',t:'答对 10 题',d:'正确率越高越轻松',max:10,exp:30,coin:40,get:function(s){return s.daily.ok}},
@@ -297,9 +325,9 @@ const LQ=[
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function blankProf(){return {mod:{},tower:{},dex:{},stars:0}}
 function fresh(){return {v:1,exp:0,coins:0,answered:0,correct:0,focus:0,cur:'368',prof:{},
- daily:{d:'',ans:0,ok:0,focus:0,boss:0,stage:0,digs:3,claimed:{},long:{},earn:0,signed:false},extraHeart:0};
+ daily:{d:'',ans:0,ok:0,focus:0,boss:0,stage:0,digs:3,claimed:{},long:{},earn:0,signed:false},extraHeart:0,study:{},signLog:{},firstDay:today()};
 }
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){if(!s.daily)s.daily=fresh().daily;if(!s.prof)s.prof={};return s}}catch(e){}return null}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){if(!s.daily)s.daily=fresh().daily;if(!s.prof)s.prof={};if(!s.study)s.study={};if(!s.signLog)s.signLog={};if(!s.firstDay)s.firstDay=today();return s}}catch(e){}return null}
 var st=load()||fresh();
 function cur(){for(var i=0;i<PROFS.length;i++)if(PROFS[i].c===st.cur)return PROFS[i];return PROFS[2]}
 function PR(){if(!st.prof[st.cur])st.prof[st.cur]=blankProf();return st.prof[st.cur]}
@@ -361,11 +389,11 @@ function drawHeader(){
  $('#profs').querySelectorAll('[data-prof]').forEach(function(b){b.onclick=function(){
   st.cur=b.getAttribute('data-prof');g=null;filter='全部';closeModal();syncFam();save();draw()}});
  $('#navs').querySelectorAll('[data-page]').forEach(function(b){b.onclick=function(){page=b.getAttribute('data-page');g=null;closeModal();draw()}});
- sb.onclick=function(){if(st.daily.signed){toast('今天已经签过啦，明天再来～');return}st.daily.signed=true;gain(5,20,'今日签到');save();checkQuests();draw()};
+ sb.onclick=function(){if(st.daily.signed){toast('今天已经签过啦，明天再来～');return}st.daily.signed=true;st.signLog[today()]=1;gain(5,20,'今日签到');save();checkQuests();draw()};
 }
 function draw(){
  drawHeader();
- $('#main').innerHTML=page==='map'?viewMap():page==='focus'?viewFocus():page==='tower'?viewTower():page==='boss'?viewBoss():page==='dex'?viewDex():page==='dig'?viewDig():page==='bounty'?viewBounty():viewInn();
+ $('#main').innerHTML=page==='map'?viewMap():page==='study'?viewStudy():page==='focus'?viewFocus():page==='tower'?viewTower():page==='boss'?viewBoss():page==='dex'?viewDex():page==='dig'?viewDig():page==='bounty'?viewBounty():viewInn();
  if(g)renderGame();else closeModal();
 }
 function viewMap(){
@@ -393,6 +421,57 @@ function viewMap(){
   h+='</div>';
  });
  return h+'</div>';
+}
+
+/* ---------- 我的学习：签到日历 / 学习时长柱状图 / 周平均 / 总时长 ---------- */
+function todayOf(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+var calMon=null;
+function studyMin(key){return Math.floor((st.study[key]||0)/60)}
+function fmtDur(sec){var m=Math.floor(sec/60);if(m<60)return m+' 分钟';var hh=Math.floor(m/60),mm=m%60;return hh+' 小时'+(mm?(' '+mm+' 分钟'):'')}
+function viewStudy(){
+ var now=new Date(),tk=today();
+ var y=now.getFullYear(),mo=now.getMonth();
+ if(calMon){var pp=calMon.split('-');y=+pp[0];mo=+pp[1]-1;}
+ var first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),startWd=(first.getDay()+6)%7;
+ var h='<div class="card"><h2 class="sec">📊 我的学习</h2>'
+  +'<div class="sub">签到日历、每天学习时长柱状图、每周平均学习时间与累计学习总时长（全部保存在本机，离线可用）</div>';
+ h+='<div class="subhead">📅 签到日历<span class="cnt" id="studyLive">今日已学习 '+studyMin(tk)+' 分钟</span></div>';
+ h+='<div class="cal-bar"><button type="button" data-cal="-1">‹ 上月</button><span class="mon">'+y+' 年 '+(mo+1)+' 月</span><button type="button" data-cal="1">下月 ›</button></div>';
+ h+='<div class="study-cal">'+['一','二','三','四','五','六','日'].map(function(x){return '<div class="sc-h">'+x+'</div>'}).join('');
+ for(var i=0;i<startWd;i++)h+='<div class="sc-d mute"></div>';
+ var okN=0,missN=0,curRun=0,bestRun=0;
+ for(var d=1;d<=days;d++){
+  var ds=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  var cls='sc-d',mk='',isFut=ds>tk,beforeStart=st.firstDay&&ds<st.firstDay;
+  if(st.signLog[ds]){cls+=' ok';mk='<span class="mk">✓</span>';if(!isFut){okN++;curRun++;if(curRun>bestRun)bestRun=curRun;}}
+  else if(!isFut&&!beforeStart){cls+=' miss';mk='<span class="mk">✗</span>';missN++;curRun=0;}
+  else if(!isFut){curRun=0;}
+  if(ds===tk)cls+=' today';
+  h+='<div class="'+cls+'"><span>'+d+'</span>'+mk+'</div>';
+ }
+ h+='</div><div class="legend"><span><i style="background:#d6f5e3;border:1.5px solid #43b97f"></i>已签到</span><span><i style="background:#ffe4e6;border:1.5px dashed #f19aa5"></i>漏签</span><span><i style="background:#f3f7f4"></i>未到 / 未记录</span></div>';
+ h+='<div class="chips"><span class="chip">✅ 本月签到 <b>'+okN+'</b> 天</span><span class="chip">😵 本月漏签 <b>'+missN+'</b> 天</span><span class="chip">🔥 本月最长连签 <b>'+bestRun+'</b> 天</span></div>';
+
+ h+='<div class="subhead">📈 每天学习时长（近 14 天，分钟）</div>';
+ var arr=[],maxV=1;
+ for(var k=13;k>=0;k--){var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);var key=todayOf(dt);var m=studyMin(key);arr.push({m:m,lb:(dt.getMonth()+1)+'/'+dt.getDate()});if(m>maxV)maxV=m;}
+ h+='<div class="bars">'+arr.map(function(o){var hh=o.m>0?Math.max(6,Math.round(o.m/maxV*118)):2;return '<div class="bcol"><span class="bv">'+(o.m>0?o.m:'')+'</span><div class="bar'+(o.m>0?'':' zero')+'" style="height:'+hh+'px"></div></div>'}).join('')+'</div>';
+ h+='<div class="bars-x">'+arr.map(function(o,ii){return '<span>'+(ii%2===1?o.lb:'')+'</span>'}).join('')+'</div>';
+
+ var totalSec=0,totalDays=0;
+ Object.keys(st.study).forEach(function(kk){var v=st.study[kk]||0;totalSec+=v;if(v>=60)totalDays++;});
+ var sum7=0;for(var j=0;j<7;j++){sum7+=studyMin(todayOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-j)))}
+ var wd=(now.getDay()+6)%7,weekSum=0;for(var w=0;w<=wd;w++){weekSum+=studyMin(todayOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-w)))}
+ var signDays=Object.keys(st.signLog).length;
+ h+='<div class="study-sum">'
+  +'<div class="ss"><div class="k">📅 近 7 天平均</div><div class="v">'+Math.round(sum7/7)+' 分钟/天</div><div class="s">近 7 天共 '+sum7+' 分钟</div></div>'
+  +'<div class="ss"><div class="k">🗓️ 本周平均（周一至今）</div><div class="v">'+Math.round(weekSum/(wd+1))+' 分钟/天</div><div class="s">本周共 '+weekSum+' 分钟</div></div>'
+  +'<div class="ss"><div class="k">⏳ 累计学习总时长</div><div class="v">'+fmtDur(totalSec)+'</div><div class="s">共学习 '+totalDays+' 天</div></div>'
+  +'<div class="ss"><div class="k">✅ 累计签到</div><div class="v">'+signDays+' 天</div><div class="s">坚持就是胜利 💪</div></div>'
+  +'</div>';
+ h+='<div class="tiny" style="margin-top:10px">学习时长统计规则：在应用中停留并操作（答题、闯关、看图鉴、专注等）的时长，或专注小屋正在计时的时段，每 10 秒记录一次；只打开不操作不计入。</div>';
+ h+='</div>';
+ return h;
 }
 function viewFocus(){
  var m=Math.floor(ft.left/60),sec=ft.left%60;
@@ -629,6 +708,7 @@ function closeModal(){var r=document.getElementById('modalRoot');if(r)r.innerHTM
 document.addEventListener('click',function(e){
  var el;
  if((el=e.target.closest('[data-filter]'))){filter=el.getAttribute('data-filter');draw();return}
+ if((el=e.target.closest('[data-cal]'))){var nw=new Date();var base=calMon?calMon.split('-').map(Number):[nw.getFullYear(),nw.getMonth()+1];var nm=base[1]+parseInt(el.getAttribute('data-cal'),10);var yy=base[0];if(nm<1){nm=12;yy--}if(nm>12){nm=1;yy++}calMon=yy+'-'+String(nm).padStart(2,'0');draw();return}
  if((el=e.target.closest('[data-stg]'))){var p=el.getAttribute('data-stg').split('|');startStage(p[0],parseInt(p[1],10));return}
  if((el=e.target.closest('[data-boss]'))){startBoss(el.getAttribute('data-boss'));return}
  if((el=e.target.closest('[data-floor]'))){var p2=el.getAttribute('data-floor').split('|');startFloor(p2[0],parseInt(p2[1],10));return}
@@ -692,6 +772,18 @@ setInterval(function(){
  var el=document.getElementById('sess');
  if(el)el.textContent=String(Math.floor(t/3600)).padStart(2,'0')+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
 },1000);
+/* ---------- 学习时长统计（每 10 秒记一次，离线保存在本机） ---------- */
+var __lastAct=Date.now();
+['pointerdown','keydown','touchstart','wheel','scroll'].forEach(function(ev){document.addEventListener(ev,function(){__lastAct=Date.now()},{passive:true})});
+setInterval(function(){
+ if(document.body.classList.contains('jy-login'))return;
+ if(document.hidden)return;
+ if(!((Date.now()-__lastAct<90000)||ft.run))return;
+ var d=today();
+ st.study[d]=(st.study[d]||0)+10;
+ save();
+ if(page==='study'){var el=document.getElementById('studyLive');if(el)el.textContent='今日已学习 '+studyMin(d)+' 分钟';}
+},10000);
 syncFam();draw();
 </script>
 
