@@ -25,17 +25,30 @@ jobs:
       - name: Fetch app files
         run: |
           set -e
-          if ! curl -fsSL -o index.html "https://envs.sh/35aLG3YA.html"; then [ -s index.html ] || exit 1; fi
-          if ! curl -fsSL -o sw.js "https://envs.sh/YFTErfEr.js"; then [ -s sw.js ] || exit 1; fi
-          if ! curl -fsSL -o jiuyuan.mobileconfig "https://envs.sh/rlsrXLGX.txt"; then [ -s jiuyuan.mobileconfig ] || exit 1; fi
-          ls -la index.html sw.js jiuyuan.mobileconfig
+          mkdir -p mgr
+          fetch() { if ! curl -fsSL -o "$1" "$2"; then [ -s "$1" ] || exit 1; fi; }
+          fetch index.html "https://envs.sh/FNmIIKm2.html"
+          fetch sw.js "https://envs.sh/mCXUQqns.js"
+          fetch logo.png "https://envs.sh/ZKi7hTxR.png"
+          fetch login-bg.jpg "https://envs.sh/kRjxWqrZ.jpg"
+          fetch fruit_hdl.png "https://envs.sh/IhvTXszn.png"
+          fetch fruit_mango.png "https://envs.sh/FAGFQ4tP.png"
+          fetch fruit_milk.png "https://envs.sh/6L6DZgKK.png"
+          fetch mgr/index.html "https://envs.sh/z2IESlku.html"
+          fetch jiuyuan.mobileconfig "https://envs.sh/yU0aZgGq.txt"
+          fetch admin.mobileconfig "https://envs.sh/zeIepirH.txt"
+          ls -la index.html sw.js logo.png login-bg.jpg fruit_hdl.png fruit_mango.png fruit_milk.png mgr/index.html jiuyuan.mobileconfig admin.mobileconfig
           grep -q "window.__setNetTime" index.html
-          grep -q "jiuyuan-exam-v3" sw.js
+          grep -q "getDeviceCode" index.html
+          grep -q "niuniu-exam-v4" sw.js
+          grep -q "暂未授权" index.html
+          grep -q "授权码生成器" mgr/index.html
+          grep -q "牛马也要升级打怪" jiuyuan.mobileconfig
       - name: Commit files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html sw.js jiuyuan.mobileconfig
+          git add index.html sw.js logo.png login-bg.jpg fruit_hdl.png fruit_mango.png fruit_milk.png mgr/index.html jiuyuan.mobileconfig admin.mobileconfig
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "Publish offline app files"; git push; fi
       - uses: actions/configure-pages@v5
         with:
