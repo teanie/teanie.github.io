@@ -1,5 +1,5 @@
 /* 牛马也要升级打怪 · Service Worker（离线缓存 + 校时探针走网络） */
-const CACHE = 'niuniu-exam-v5';
+const CACHE = 'niuniu-exam-v6';
 const ASSETS = ['./', './index.html', './logo.png', './login-bg.jpg', './fruit_hdl.png', './fruit_mango.png', './fruit_milk.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
