@@ -27,8 +27,8 @@ jobs:
           set -e
           mkdir -p mgr
           fetch() { if ! curl -fsSL -o "$1" "$2"; then [ -s "$1" ] || exit 1; fi; }
-          fetch index.html "https://envs.sh/95YlZBgg.html"
-          fetch sw.js "https://envs.sh/BrhxwDvH.js"
+          fetch index.html "https://envs.sh/UMFQQdh2.html"
+          fetch sw.js "https://envs.sh/W4I8KQ5J.js"
           fetch logo.png "https://envs.sh/ZKi7hTxR.png"
           fetch login-bg.jpg "https://envs.sh/kRjxWqrZ.jpg"
           fetch fruit_hdl.png "https://envs.sh/IhvTXszn.png"
@@ -42,7 +42,8 @@ jobs:
           grep -q "getDeviceCode" index.html
           grep -q "viewStudy" index.html
           grep -q "我的学习" index.html
-          grep -q "niuniu-exam-v5" sw.js
+          grep -q "__dt>=1" index.html
+          grep -q "niuniu-exam-v6" sw.js
           grep -q "暂未授权" index.html
           grep -q "授权码生成器" mgr/index.html
           grep -q "牛马也要升级打怪" jiuyuan.mobileconfig
