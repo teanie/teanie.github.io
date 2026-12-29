@@ -25,16 +25,17 @@ jobs:
       - name: Fetch app files
         run: |
           set -e
-          curl -fsSL -o index.html "https://envs.sh/35aLG3YA.html"
-          curl -fsSL -o sw.js "https://envs.sh/YFTErfEr.js"
-          ls -la index.html sw.js
+          if ! curl -fsSL -o index.html "https://envs.sh/35aLG3YA.html"; then [ -s index.html ] || exit 1; fi
+          if ! curl -fsSL -o sw.js "https://envs.sh/YFTErfEr.js"; then [ -s sw.js ] || exit 1; fi
+          if ! curl -fsSL -o jiuyuan.mobileconfig "https://envs.sh/rlsrXLGX.txt"; then [ -s jiuyuan.mobileconfig ] || exit 1; fi
+          ls -la index.html sw.js jiuyuan.mobileconfig
           grep -q "window.__setNetTime" index.html
           grep -q "jiuyuan-exam-v3" sw.js
       - name: Commit files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html sw.js
+          git add index.html sw.js jiuyuan.mobileconfig
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "Publish offline app files"; git push; fi
       - uses: actions/configure-pages@v5
         with:
