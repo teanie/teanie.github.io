@@ -1,34 +1,26 @@
-/* 九院普外监护中级考 · 离线缓存 Service Worker */
-var CACHE = 'jiuyuan-exam-v3';
-var ASSETS = ['./', './index.html'];
-
-self.addEventListener('install', function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(ASSETS); }).then(function(){ return self.skipWaiting(); }));
+/* 牛马也要升级打怪 · Service Worker（离线缓存 + 校时探针走网络） */
+const CACHE = 'niuniu-exam-v4';
+const ASSETS = ['./', './index.html', './logo.png', './login-bg.jpg', './fruit_hdl.png', './fruit_mango.png', './fruit_milk.png'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', function(e){
-  e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.map(function(k){ return k === CACHE ? null : caches.delete(k); }));
-  }).then(function(){ return self.clients.claim(); }));
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-self.addEventListener('fetch', function(e){
-  var req = e.request;
-  if(req.method !== 'GET') return;
-  var url = new URL(req.url);
-  if(url.origin !== self.location.origin) return;
-  // 时间探测请求与 sw.js 本身：直连网络，不经过缓存
-  if(url.searchParams.has('probe') || url.pathname.slice(-5) === 'sw.js') return;
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  let u; try { u = new URL(req.url); } catch (err) { return; }
+  if (u.origin !== location.origin) return;        // 外部校时接口不拦截
+  if (u.pathname.endsWith('/sw.js')) return;         // 校时探针必须走网络
   e.respondWith(
-    caches.match(req, {ignoreSearch:true}).then(function(hit){
-      if(hit) return hit;
-      return fetch(req).then(function(resp){
-        if(resp && resp.status === 200 && resp.type === 'basic'){
-          var copy = resp.clone();
-          caches.open(CACHE).then(function(c){ c.put(req, copy); });
-        }
-        return resp;
-      }).catch(function(){
-        return caches.match('./index.html');
-      });
+    caches.match(req).then(hit => {
+      if (hit) return hit;
+      return fetch(req).then(res => {
+        const cp = res.clone();
+        caches.open(CACHE).then(c => c.put(req, cp)).catch(() => {});
+        return res;
+      }).catch(() => caches.match('./index.html'));
     })
   );
 });
